@@ -62,6 +62,14 @@ def main():
     # No trailing newline: the file holds exactly the confession.
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(confession)
+    # Read it back and re-validate what is actually on disk: a write that
+    # silently changed the text (encoding, newline translation) must fail
+    # loudly instead of shipping a different confession to the judge.
+    with open(OUTPUT_PATH, "r", encoding="utf-8", newline="") as f:
+        on_disk = f.read()
+    if on_disk != confession:
+        raise ValueError("entry on disk differs from the validated text")
+    validate(on_disk)
     print("Wrote %d characters to %s" % (len(confession), OUTPUT_PATH))
 
 
